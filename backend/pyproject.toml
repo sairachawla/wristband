@@ -3,7 +3,11 @@ name = "wristband"
 version = "0.1.0"
 description = "Wristband backend: API, ingestion, matching and ranking"
 requires-python = ">=3.12"
-dependencies = ["psycopg[binary]>=3.2"]
+dependencies = [
+    "geopy>=2.5.0",
+    "psycopg[binary]>=3.2",
+    "rapidfuzz>=3.14.7",
+]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.6"]
