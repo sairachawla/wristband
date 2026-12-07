@@ -10,10 +10,7 @@ A pair that lands in between passes, because a person would settle it.
 import pytest
 from venue_pairs import PAIRS
 
-from wristband.matching.venue import score
-
-MERGE = 0.95  # at or above this, promotion merges automatically
-NEW = 0.30  # below this, promotion creates a new venue
+from wristband.matching.venue import MERGE_AT, NEW_BELOW, score
 
 
 @pytest.mark.parametrize("pair", PAIRS, ids=lambda p: p["id"])
@@ -25,9 +22,9 @@ def test_no_costly_mistakes(pair):
 
     assert 0.0 <= s <= 1.0
     if pair["same"]:
-        assert s >= NEW, f"real match scored {s:.2f}: would become a duplicate"
+        assert s >= NEW_BELOW, f"real match scored {s:.2f}: would become a duplicate"
     else:
-        assert s < MERGE, f"different venues scored {s:.2f}: would merge automatically"
+        assert s < MERGE_AT, f"different venues scored {s:.2f}: would merge automatically"
 
 
 def test_name_with_no_latin_letters_does_not_crash():
@@ -57,7 +54,7 @@ def test_two_different_non_latin_venues_do_not_merge():
         "city": "Tokyo",
         "country": "JP",
     }
-    assert score(tokyo_dome, korakuen_hall) < MERGE
+    assert score(tokyo_dome, korakuen_hall) < MERGE_AT
 
 
 BY_ID = {p["id"]: p for p in PAIRS}
@@ -66,10 +63,10 @@ BY_ID = {p["id"]: p for p in PAIRS}
 @pytest.mark.parametrize("pair_id", ["exact", "typo", "leading_the", "old_name_in_history"])
 def test_clear_matches_merge(pair_id):
     pair = BY_ID[pair_id]
-    assert score(pair["staged"], pair["existing"]) >= MERGE
+    assert score(pair["staged"], pair["existing"]) >= MERGE_AT
 
 
 @pytest.mark.parametrize("pair_id", ["chain_name_other_city", "same_name_other_country"])
 def test_clear_non_matches_are_new(pair_id):
     pair = BY_ID[pair_id]
-    assert score(pair["staged"], pair["existing"]) < NEW
+    assert score(pair["staged"], pair["existing"]) < NEW_BELOW

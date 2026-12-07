@@ -62,6 +62,8 @@ def score(staged, existing) -> float:
     name_sim_combined = 0.0
     for n in existing["names"]:
         existing_name = clean(n)
+        if not staged_name or not existing_name:
+            continue
         lcs = SequenceMatcher(None, staged_name, existing_name).ratio()
         jaccard_sim = jaccard(staged_name, existing_name)
         token_sim = fuzz.token_set_ratio(staged_name, existing_name) / 100
