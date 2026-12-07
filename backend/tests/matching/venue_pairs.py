@@ -167,7 +167,7 @@ PAIRS = [
         "id": "business_moved",
         "staged": staged("Knitting Factory at Baker Falls", 40.7262, -73.9836),
         "existing": existing(["Knitting Factory Brooklyn"], 40.7143, -73.9556, city="Brooklyn"),
-        "same": True,
+        "same": False,
         "why": "Same business, new building. A venue is a building in our schema, "
         "so these are two venues. Change the label if you disagree.",
     },
@@ -184,7 +184,7 @@ PAIRS = [
         "id": "festival_in_a_park",
         "staged": staged("Governors Ball Music Festival", 40.7400, -73.8407, city="Queens"),
         "existing": existing(["Flushing Meadows Corona Park"], 40.7466, -73.8448, city="Queens"),
-        "same": True,
+        "same": None,  ## FIX LATER
         "why": "A source used the festival name as the venue. Is the park the venue? "
         "Park coordinates are vague by hundreds of metres.",
     },

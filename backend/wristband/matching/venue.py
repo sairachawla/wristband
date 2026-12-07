@@ -16,6 +16,9 @@ from geopy.distance import geodesic
 from rapidfuzz import fuzz
 from rapidfuzz.distance import JaroWinkler
 
+MERGE_AT = 0.95  # at or above this, promotion merges automatically
+NEW_BELOW = 0.35  # below this, promotion creates a new venue
+
 
 def jaccard(a, b):
     A, B = set(a.lower().split()), set(b.lower().split())
@@ -66,7 +69,10 @@ def score(staged, existing) -> float:
         name_sim_combined = max(name_sim_combined, lcs, jaccard_sim, token_sim, jaro_sim)
     # print(name_sim_combined)
 
-    score = 0.5 * name_sim_combined + 0.5 * dist_sim
+    if name_sim_combined > 0.95:
+        dist_sim = max(dist_sim, 0.5)
+
+    score = name_sim_combined * dist_sim
     return score
 
 
