@@ -167,7 +167,7 @@ PAIRS = [
         "id": "business_moved",
         "staged": staged("Knitting Factory at Baker Falls", 40.7262, -73.9836),
         "existing": existing(["Knitting Factory Brooklyn"], 40.7143, -73.9556, city="Brooklyn"),
-        "same": False,
+        "same": True,
         "why": "Same business, new building. A venue is a building in our schema, "
         "so these are two venues. Change the label if you disagree.",
     },

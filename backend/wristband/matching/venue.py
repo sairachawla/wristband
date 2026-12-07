@@ -24,6 +24,11 @@ def jaccard(a, b):
     return len(A & B) / len(A | B)
 
 
+def clean(name: str) -> str:
+    """Lowercase, drop punctuation, collapse spaces. Keeps letters in any script."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\w ]", "", name.casefold())).strip()
+
+
 def score(staged, existing) -> float:
     """uses similarity scores across various features and returns a value between 1 and 0
     1 being the exact same venue and 0 being completely different venue
@@ -50,10 +55,10 @@ def score(staged, existing) -> float:
         )
 
     ## calculating similarity in venue names using 3 different techniques
-    staged_name = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", staged["name"].lower())).strip()
+    staged_name = clean(staged["name"])
     name_sim_combined = 0.0
     for n in existing["names"]:
-        existing_name = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", n.lower())).strip()
+        existing_name = clean(n)
         lcs = SequenceMatcher(None, staged_name, existing_name).ratio()
         jaccard_sim = jaccard(staged_name, existing_name)
         token_sim = fuzz.token_set_ratio(staged_name, existing_name) / 100
@@ -61,4 +66,10 @@ def score(staged, existing) -> float:
         name_sim_combined = max(name_sim_combined, lcs, jaccard_sim, token_sim, jaro_sim)
     # print(name_sim_combined)
 
-    return 0.5 * name_sim_combined + 0.5 * dist_sim
+    score = 0.5 * name_sim_combined + 0.5 * dist_sim
+    return score
+
+
+##TEST
+# for p in sorted(PAIRS, key=lambda p: score(p["staged"], p["existing"])):
+#     print(f'{score(p["staged"], p["existing"]):.2f}  {p["same"]!s:5}  {p["id"]}')
