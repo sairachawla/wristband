@@ -51,12 +51,12 @@ person logged it, reviewed it or typed it in.
 
 Running it a second time changes nothing.
 
-**One thing this cannot settle for you.** Keeping a logged show's venue and
-date after the kill is a judgment that a fact a user personally attests is
-theirs, even if setlist.fm is where we first read it. Whether setlist.fm's
-terms agree is a question for those terms, not for this code. If the answer is
-no, the stricter version is a small change: delete those shows too, and accept
-that users lose those logs.
+**A note on setlist.fm.** The tests use `setlistfm` as the source being
+removed, and the `source_name` enum keeps that value, but setlist.fm data is
+never written to the catalog: its terms forbid retaining it, so it is a live
+lookup only (see `docs/ARCHITECTURE.md`). The kill switch stays as insurance
+for the sources we do store, Ticketmaster and MusicBrainz, whose terms we
+should read with the same care before relying on them.
 
 ## Schema decisions worth knowing
 
