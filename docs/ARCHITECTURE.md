@@ -76,6 +76,11 @@ comparison to ask or the final position. The API stores each answer as a
    source writes the matching `field_source` row in the same transaction,
    through the shared helper in `wristband/db`. A value without one is
    invisible to the kill switch.
+7. **When sources disagree, one global order of trust decides:** user, then
+   MusicBrainz, Ticketmaster, setlist.fm, then values we derived ourselves. A
+   source may overwrite a field only if it ranks at least as high as whoever
+   set it. If one order proves wrong for some field, we move to an order per
+   field.
 
 ## How we work
 
@@ -84,6 +89,10 @@ comparison to ask or the final position. The API stores each answer as a
   rejected, what is uncertain.
 - CI must pass, and the other person reviews before merge.
 - We agree a structural decision here before either of us builds on it.
+- PRs are merged with a merge commit, never squashed or rebased.
+- Claude uses a short-lived branch per change. Saira works on one long-lived
+  branch, `saira-local`, with one piece of work in flight at a time, and
+  pulls `main` into it after every merge.
 
 ## Product decisions already made
 
