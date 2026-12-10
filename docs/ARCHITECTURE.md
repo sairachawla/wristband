@@ -42,7 +42,7 @@ The owner writes it. The other person reviews it.
 |---|---|---|---|
 | 1 | Schema and migrations | Defines every table and the rules the database enforces. | Claude |
 | 2 | Kill switch | Removes everything one outside source gave us while keeping the app working. | Claude |
-| 3 | Source adapters | Fetch artists, venues, shows and setlists from each outside source in our format. | Claude |
+| 3 | Source adapters | Fetch artists, venues and shows from MusicBrainz and Ticketmaster into our format, and look up setlist.fm live at search time without storing it. | Claude |
 | 4 | Staging and promotion | Holds fetched records, then writes accepted ones into the catalog with their provenance. | Claude |
 | 5 | Entity matching | Decides whether a fetched record is something we already have, so one venue is not stored twice. | Saira |
 | 6 | Personal ranking | Places a newly logged tour in a user's ranked list by comparison, and maps position to a score out of 10. | Saira |
@@ -99,8 +99,21 @@ comparison to ask or the final position. The API stores each answer as a
 - A review belongs to a tour. Attendance belongs to a show. A user can log
   several nights of one tour.
 - Scores are derived from "which was better?" comparisons. Nobody types one.
-- We own the catalog. setlist.fm is enrichment we can remove (see
-  `db/README.md`).
+- We own the catalog. Every value in it records which source supplied it, and
+  `kill_source()` can remove a source (see `db/README.md`).
+- **setlist.fm is a live lookup, never stored.** Its API terms forbid retaining
+  its data beyond short-term caching and require passing it to users as it
+  arrives, and the licence is non-commercial only. So we call the API at
+  search time, show results with attribution and the links the API provides,
+  and keep nothing. When a user logs a show they found that way, we create our
+  own show row from what they attest (artist, venue, date), sourced as `user`.
+  Setlists are shown live at log time; we store only the song titles the user
+  taps, as their own record. No setlist.fm record ever enters
+  `ingest_staging` or the catalog. (Decided 9 December 2026 after reading the
+  terms; Saira may ask setlist.fm for a licence.)
+- **The logging flow's fast path is five steps:** search, pick the night, rate,
+  compare, tear. Position, songs, note, review and price are offered after the
+  tear, never before it.
 - Tours are maintained by the community, because no source has reliable tour
   names.
 - No proof of attendance in v1.
@@ -113,7 +126,8 @@ comparison to ask or the final position. The API stores each answer as a
 ## Not decided yet
 
 - Database host and auth provider. Decide when the web app starts.
-- Whether setlist.fm's terms allow keeping a logged show's venue and date after
-  the kill switch runs (see `db/README.md`).
-- The logging flow is eight steps in the prototype against a thirty-second
-  target.
+- Where historical shows come from, now that setlist.fm is not stored.
+  Ticketmaster covers upcoming shows only, so a user's past shows come from
+  what they add themselves and from live setlist.fm lookups at log time. The
+  onboarding recognition grid (part 8) needs a stored history to draw from and
+  does not have one yet.
